@@ -290,6 +290,17 @@ describe('getWeather: current conditions', () => {
     expect(weather.current.isDay).toBe(false)
   })
 
+  it('omits impossible optional readings without hiding temperature', async () => {
+    const current = {
+      ...manilaForecast.current, relative_humidity_2m: -1, precipitation_probability: 110, wind_speed_10m: -5,
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ ...manilaForecast, current })))
+    const weather = await getWeather(manila)
+    expect(weather.current).toMatchObject({
+      temperature: 34.4, humidity: null, windSpeed: null, precipitationChance: null,
+    })
+  })
+
   it('uses null for optional values the API leaves out or sends as null', async () => {
     const {
       relative_humidity_2m: _humidity,

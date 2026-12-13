@@ -196,9 +196,9 @@ function parseCurrentWeather(data: unknown): CurrentWeather {
   return {
     temperature: current.temperature_2m,
     feelsLike: optionalNumber(current.apparent_temperature),
-    humidity: optionalNumber(current.relative_humidity_2m),
-    windSpeed: optionalNumber(current.wind_speed_10m),
-    precipitationChance: optionalNumber(current.precipitation_probability),
+    humidity: optionalNumber(current.relative_humidity_2m, 0, 100),
+    windSpeed: optionalNumber(current.wind_speed_10m, 0),
+    precipitationChance: optionalNumber(current.precipitation_probability, 0, 100),
     weatherCode: current.weather_code,
     // Assume daytime if the flag is missing; it only changes the icon.
     isDay: current.is_day !== 0,
@@ -250,8 +250,8 @@ function isIsoDate(value: unknown): value is string {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
-function optionalNumber(value: unknown): number | null {
-  return isFiniteNumber(value) ? value : null
+function optionalNumber(value: unknown, min = -Infinity, max = Infinity): number | null {
+  return isFiniteNumber(value) && value >= min && value <= max ? value : null
 }
 
 function nonEmptyString(value: unknown): string | undefined {
