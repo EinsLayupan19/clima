@@ -493,6 +493,26 @@ function detailValue(label: string): string | null | undefined {
 }
 
 describe('Use my location', () => {
+  it('does not send location coordinates after a newer city search supersedes the request', async () => {
+    const getCurrentPosition = stubGeolocation(() => {})
+    const fetchMock = stubOpenMeteo({
+      geocoding: async () => jsonResponse({ results: [geocodingResult('Manila', 'Metro Manila', 'Philippines')] }),
+      forecast: async () => jsonResponse(forecastResult()),
+    })
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'Use my location' }))
+    await user.type(screen.getByLabelText('City'), 'Manila{Enter}')
+    await screen.findByRole('heading', { level: 1, name: 'Manila' })
+
+    const call = getCurrentPosition.mock.calls[0]
+    if (!call) throw new Error('Expected a pending location request')
+    call[0]({ coords: { latitude: 7.12, longitude: 125.61 } })
+    await Promise.resolve()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
   const makati = {
     city: 'Manila',
     locality: 'Makati City',

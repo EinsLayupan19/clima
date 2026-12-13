@@ -43,6 +43,7 @@ async function loadWeather(request: WeatherRequest, signal: AbortSignal): Promis
     }
 
     const coordinates = await getCurrentCoordinates()
+    if (signal.aborted) throw signal.reason
     // The place name is a nice-to-have: if it fails, still show the weather.
     const [place, weather] = await Promise.all([
       reverseGeocode(coordinates, signal).catch(() => null),
