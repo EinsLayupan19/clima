@@ -119,22 +119,19 @@ function parseGeocodingResponse(data: unknown): Location | null {
   if (data.results.length === 0) return null
 
   const result: unknown = data.results[0]
-  if (
-    !isRecord(result) ||
-    typeof result.name !== 'string' ||
-    !isFiniteNumber(result.latitude) ||
-    !isFiniteNumber(result.longitude)
-  ) {
+  if (!isRecord(result)) throw invalidResponse()
+  const name = nonEmptyString(result.name)
+  const { latitude, longitude } = result
+  if (!name || !isFiniteNumber(latitude) || !isFiniteNumber(longitude)
+      || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
     throw invalidResponse()
   }
 
-  const location: Location = {
-    name: result.name,
-    latitude: result.latitude,
-    longitude: result.longitude,
-  }
-  if (typeof result.admin1 === 'string') location.region = result.admin1
-  if (typeof result.country === 'string') location.country = result.country
+  const location: Location = { name, latitude, longitude }
+  const region = nonEmptyString(result.admin1)
+  const country = nonEmptyString(result.country)
+  if (region) location.region = region
+  if (country) location.country = country
   return location
 }
 
