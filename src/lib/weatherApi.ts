@@ -225,6 +225,7 @@ function parseDailyForecast(data: unknown): DailyForecast[] {
   // With timezone=auto, Open-Meteo's first daily date is today at the location.
   const today: unknown = time[0]
   const forecast: DailyForecast[] = []
+  const seenDates = new Set<string>()
 
   time.forEach((date: unknown, index) => {
     const weatherCode: unknown = weather_code[index]
@@ -233,10 +234,13 @@ function parseDailyForecast(data: unknown): DailyForecast[] {
 
     if (
       isIsoDate(date) &&
+      !seenDates.has(date) &&
       isFiniteNumber(weatherCode) &&
       isFiniteNumber(high) &&
-      isFiniteNumber(low)
+      isFiniteNumber(low) &&
+      high >= low
     ) {
+      seenDates.add(date)
       forecast.push({ date, isToday: date === today, weatherCode, high, low })
     }
   })
