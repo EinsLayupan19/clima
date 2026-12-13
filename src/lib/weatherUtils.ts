@@ -12,8 +12,17 @@ export function normalizeQuery(input: string): string {
 
 /** "Region, Country", skipping parts that are missing or repeat the city name. */
 export function formatLocationSubtitle(location: Location): string {
-  const region = location.region !== location.name ? location.region : undefined
-  return [region, location.country].filter(Boolean).join(', ')
+  const seen = new Set([location.name.trim().toLowerCase()])
+  const parts: string[] = []
+  for (const label of [location.region, location.country]) {
+    const text = label?.trim()
+    if (!text) continue
+    const key = text.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    parts.push(text)
+  }
+  return parts.join(', ')
 }
 
 type IconGroup = 'clear' | 'partly-cloudy' | Exclude<WeatherIconName, `${string}-day` | `${string}-night`>

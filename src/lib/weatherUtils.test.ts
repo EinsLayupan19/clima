@@ -177,3 +177,9 @@ describe('formatPercent', () => {
     expect(formatPercent(48.6)).toBe('49%')
   })
 })
+
+it('omits repeated city, region and country labels regardless of formatting', () => {
+  const location = { name: 'Singapore', latitude: 1, longitude: 104 }
+  expect(formatLocationSubtitle({ ...location, region: ' singapore ', country: 'Singapore' })).toBe('')
+  expect(formatLocationSubtitle({ ...location, region: ' South ', country: 'SOUTH' })).toBe('South')
+})
