@@ -41,11 +41,14 @@ export function getCurrentCoordinates(): Promise<Coordinates> {
 
   return new Promise((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) =>
-        resolve({
-          latitude: roundCoordinate(coords.latitude),
-          longitude: roundCoordinate(coords.longitude),
-        }),
+      ({ coords: { latitude, longitude } }) => {
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)
+            || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+          reject(new LocationError('location-unavailable', 'The device returned invalid coordinates.'))
+          return
+        }
+        resolve({ latitude: roundCoordinate(latitude), longitude: roundCoordinate(longitude) })
+      },
       (error) =>
         reject(new LocationError(ERROR_KINDS[error.code] ?? 'location-unavailable', error.message)),
       POSITION_OPTIONS,

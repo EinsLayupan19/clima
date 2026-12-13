@@ -18,6 +18,16 @@ afterEach(() => {
 })
 
 describe('getCurrentCoordinates', () => {
+  it.each([
+    { latitude: NaN, longitude: 12 },
+    { latitude: 91, longitude: 12 },
+    { latitude: 13, longitude: Infinity },
+    { latitude: 13, longitude: -181 },
+  ])('rejects coordinates outside the valid range: %j', async (coords) => {
+    stubGeolocation((success) => success({ coords }))
+    await expect(getCurrentCoordinates()).rejects.toMatchObject({ kind: 'location-unavailable' })
+  })
+
   it('resolves with the position rounded to about 1 km', async () => {
     stubGeolocation((success) => success({ coords: { latitude: 14.554729, longitude: 121.024445 } }))
 
