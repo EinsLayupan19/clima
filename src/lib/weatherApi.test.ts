@@ -124,6 +124,20 @@ const manilaForecast = {
 }
 
 describe('getWeather: daily forecast', () => {
+  it('keeps valid leap days and drops impossible forecast dates', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({
+      ...manilaForecast,
+      daily: {
+        time: ['2028-02-29', '2028-02-30', '2028-13-01'],
+        weather_code: [0, 0, 0],
+        temperature_2m_max: [30, 30, 30],
+        temperature_2m_min: [20, 20, 20],
+      },
+    })))
+    const weather = await getWeather({ latitude: 14, longitude: 121 })
+    expect(weather.forecast.map(({ date }) => date)).toEqual(['2028-02-29'])
+  })
+
   const manila = { latitude: 14.6042, longitude: 120.9822 }
 
   it('returns each forecast day with its date, condition code, high and low', async () => {
