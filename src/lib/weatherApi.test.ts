@@ -26,6 +26,13 @@ afterEach(() => {
 })
 
 describe('searchLocation', () => {
+  it('rejects an array in place of a weather or geocoding response object', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse([])))
+    await expect(searchLocation('Manila')).rejects.toMatchObject({ kind: 'invalid-response' })
+    await expect(reverseGeocode({ latitude: 14, longitude: 121 }))
+      .rejects.toMatchObject({ kind: 'invalid-response' })
+  })
+
   it('returns the best match as an app-friendly location', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ results: [manilaResult] })))
 
