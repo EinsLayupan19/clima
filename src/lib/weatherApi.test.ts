@@ -393,6 +393,26 @@ describe('reverseGeocode', () => {
 })
 
 describe('fetchJson', () => {
+  it('distinguishes a canceled or timed-out response body from invalid JSON', async () => {
+    vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit) => Promise.resolve({
+      ok: true,
+      json: () => new Promise((_resolve, reject) => {
+        const signal = init.signal!
+        if (signal.aborted) reject(signal.reason)
+        else signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+      }),
+    })))
+    const browser = new AbortController()
+    const cancellation = new DOMException('Canceled', 'AbortError')
+    const request = fetchJson('https://example.test', { signal: browser.signal })
+    const canceled = expect(request).rejects.toBe(cancellation)
+    browser.abort(cancellation)
+    await canceled
+    await expect(fetchJson('https://example.test', { timeoutMs: 15 })).rejects.toMatchObject({
+      kind: 'timeout',
+    })
+  })
+
   it('returns the parsed JSON body', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ hello: 'world' })))
 

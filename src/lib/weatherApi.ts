@@ -69,7 +69,9 @@ export async function fetchJson(
 
   try {
     return await response.json()
-  } catch {
+  } catch (error) {
+    if (signal?.aborted) throw error
+    if (timeout.aborted) throw new ApiError('timeout', 'The request timed out.')
     throw new ApiError('invalid-response', 'The response was not valid JSON.')
   }
 }
