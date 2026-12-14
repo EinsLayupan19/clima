@@ -56,15 +56,18 @@ export async function fetchJson(
   const fallback = typeof AbortSignal.timeout === 'function' ? null : new AbortController()
   const timeout = fallback?.signal ?? AbortSignal.timeout(timeoutMs)
   const timer = fallback === null ? undefined : setTimeout(() => fallback.abort(), timeoutMs)
+  const linked = signal ? anySignal([signal, timeout]) : undefined
   try {
-    return await readJsonResponse(url, timeout, signal)
+    return await readJsonResponse(url, linked?.signal ?? timeout, timeout, signal)
   } finally {
     clearTimeout(timer)
+    linked?.dispose()
   }
 }
 
-async function readJsonResponse(url: string, timeout: AbortSignal, signal?: AbortSignal): Promise<unknown> {
-  const combined = signal ? anySignal([signal, timeout]) : timeout
+async function readJsonResponse(
+  url: string, combined: AbortSignal, timeout: AbortSignal, signal?: AbortSignal,
+): Promise<unknown> {
   let response: Response
   try {
     response = await fetch(url, { signal: combined })
@@ -92,18 +95,28 @@ async function readJsonResponse(url: string, timeout: AbortSignal, signal?: Abor
  * where it exists, and links the signals by hand in browsers that lack it
  * (Safari before 17.4).
  */
-function anySignal(signals: AbortSignal[]): AbortSignal {
-  if (typeof AbortSignal.any === 'function') return AbortSignal.any(signals)
+function anySignal(signals: AbortSignal[]): { signal: AbortSignal; dispose: () => void } {
+  if (typeof AbortSignal.any === 'function') {
+    return { signal: AbortSignal.any(signals), dispose: () => {} }
+  }
 
   const controller = new AbortController()
+  const listeners = new Map<AbortSignal, () => void>()
   for (const signal of signals) {
     if (signal.aborted) {
       controller.abort(signal.reason)
       break
     }
-    signal.addEventListener('abort', () => controller.abort(signal.reason), { once: true })
+    const listener = () => controller.abort(signal.reason)
+    listeners.set(signal, listener)
+    signal.addEventListener('abort', listener, { once: true })
   }
-  return controller.signal
+  return {
+    signal: controller.signal,
+    dispose: () => {
+      for (const [signal, listener] of listeners) signal.removeEventListener('abort', listener)
+    },
+  }
 }
 
 /** Finds the best-matching place for a city name, or null if nothing matches. */

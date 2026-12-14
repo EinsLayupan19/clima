@@ -469,6 +469,24 @@ describe('reverseGeocode', () => {
 })
 
 describe('fetchJson', () => {
+  it('removes fallback abort listeners after a completed request', async () => {
+    const native = Object.getOwnPropertyDescriptor(AbortSignal, 'any')!
+    Object.defineProperty(AbortSignal, 'any', { value: undefined, configurable: true })
+    const { signal } = new AbortController()
+    const add = vi.spyOn(signal, 'addEventListener')
+    const remove = vi.spyOn(signal, 'removeEventListener')
+    try {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ ok: true })))
+      await fetchJson('https://example.test', { signal })
+      expect(add).toHaveBeenCalledOnce()
+      expect(remove).toHaveBeenCalledWith('abort', add.mock.calls[0][1])
+    } finally {
+      remove.mockRestore()
+      add.mockRestore()
+      Object.defineProperty(AbortSignal, 'any', native)
+    }
+  })
+
   it('does not call fetch when the caller has already canceled the request', async () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
