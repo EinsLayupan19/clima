@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
@@ -696,6 +696,21 @@ describe('Temperature unit', () => {
   function radio(name: string) {
     return screen.getByRole('radio', { name }) as HTMLInputElement
   }
+
+  it('updates temperatures after another tab changes or clears the saved unit', () => {
+    render(<App />)
+    const key = 'clima.temperatureUnit'
+    act(() => {
+      localStorage.setItem(key, 'fahrenheit')
+      window.dispatchEvent(new StorageEvent('storage', { key, storageArea: localStorage }))
+    })
+    expect(radio('Fahrenheit').checked).toBe(true)
+    act(() => {
+      localStorage.clear()
+      window.dispatchEvent(new StorageEvent('storage', { key: null, storageArea: localStorage }))
+    })
+    expect(radio('Celsius').checked).toBe(true)
+  })
 
   it('starts in Celsius', () => {
     render(<App />)

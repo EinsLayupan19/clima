@@ -1,6 +1,6 @@
 import type { TemperatureUnit } from '../types/weather.ts'
 
-const STORAGE_KEY = 'clima.temperatureUnit'
+export const TEMPERATURE_UNIT_KEY = 'clima.temperatureUnit'
 
 /**
  * Reads the saved unit. Anything missing or unexpected means Celsius, and
@@ -8,7 +8,7 @@ const STORAGE_KEY = 'clima.temperatureUnit'
  */
 export function loadTemperatureUnit(): TemperatureUnit {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'fahrenheit' ? 'fahrenheit' : 'celsius'
+    return localStorage.getItem(TEMPERATURE_UNIT_KEY) === 'fahrenheit' ? 'fahrenheit' : 'celsius'
   } catch {
     return 'celsius'
   }
@@ -17,7 +17,7 @@ export function loadTemperatureUnit(): TemperatureUnit {
 /** Saves the unit. If storage is unavailable the choice just lasts for this visit. */
 export function saveTemperatureUnit(unit: TemperatureUnit): void {
   try {
-    localStorage.setItem(STORAGE_KEY, unit)
+    localStorage.setItem(TEMPERATURE_UNIT_KEY, unit)
   } catch {
     // Nothing to do: the in-memory preference still works.
   }
