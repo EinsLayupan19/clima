@@ -66,6 +66,13 @@ describe('getCurrentCoordinates', () => {
     await expect(getCurrentCoordinates()).rejects.toMatchObject({ kind: 'location-unsupported' })
   })
 
+  it('reports when browser policy prevents the position request', async () => {
+    stubGeolocation(() => {
+      throw new DOMException('Location is not allowed here', 'SecurityError')
+    })
+    await expect(getCurrentCoordinates()).rejects.toMatchObject({ kind: 'location-unsupported' })
+  })
+
   it('asks for a quick, low-accuracy fix with a time limit', async () => {
     const getCurrentPosition = stubGeolocation((success) =>
       success({ coords: { latitude: 1, longitude: 2 } }),

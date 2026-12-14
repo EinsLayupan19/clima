@@ -40,7 +40,7 @@ export function getCurrentCoordinates(): Promise<Coordinates> {
     )
   }
 
-  return new Promise((resolve, reject) => {
+  return new Promise<Coordinates>((resolve, reject) => {
     geolocation.getCurrentPosition(
       ({ coords: { latitude, longitude } }) => {
         if (!Number.isFinite(latitude) || !Number.isFinite(longitude)
@@ -54,6 +54,11 @@ export function getCurrentCoordinates(): Promise<Coordinates> {
         reject(new LocationError(ERROR_KINDS[error.code] ?? 'location-unavailable', error.message)),
       POSITION_OPTIONS,
     )
+  }).catch((error: unknown) => {
+    if (error instanceof DOMException && error.name === 'SecurityError') {
+      throw new LocationError('location-unsupported', 'Browser policy blocks geolocation here.')
+    }
+    throw error
   })
 }
 
