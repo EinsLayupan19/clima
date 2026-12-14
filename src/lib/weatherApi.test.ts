@@ -376,6 +376,19 @@ describe('getWeather: current conditions', () => {
 })
 
 describe('reverseGeocode', () => {
+  it('gives the optional place name less time than the forecast', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(null)))
+    const timeout = vi.spyOn(AbortSignal, 'timeout')
+    try {
+      const point = { latitude: 14, longitude: 121 }
+      await reverseGeocode(point).catch(() => null)
+      await getWeather(point).catch(() => null)
+      expect(timeout.mock.calls.map(([duration]) => duration)).toEqual([3_000, 10_000])
+    } finally {
+      timeout.mockRestore()
+    }
+  })
+
   const coordinates = { latitude: 14.55, longitude: 121.02 }
   const makati = {
     latitude: 14.55,

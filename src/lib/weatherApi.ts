@@ -13,6 +13,7 @@ const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast'
 // free, needs no key, and is meant for looking up the device's own position.
 const REVERSE_GEOCODING_URL = 'https://api.bigdatacloud.net/data/reverse-geocode-client'
 const REQUEST_TIMEOUT_MS = 10_000
+const PLACE_NAME_TIMEOUT_MS = 3_000
 const FORECAST_DAYS = 7
 
 const DAILY_VARIABLES = ['weather_code', 'temperature_2m_max', 'temperature_2m_min']
@@ -155,7 +156,7 @@ export async function reverseGeocode(
     longitude: String(coordinates.longitude),
     localityLanguage: 'en',
   })
-  const data = await fetchJson(`${REVERSE_GEOCODING_URL}?${params}`, { signal })
+  const data = await fetchJson(`${REVERSE_GEOCODING_URL}?${params}`, { signal, timeoutMs: PLACE_NAME_TIMEOUT_MS })
   if (!isRecord(data)) throw invalidResponse()
 
   const name = nonEmptyString(data.city) ?? nonEmptyString(data.locality)
