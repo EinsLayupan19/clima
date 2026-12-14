@@ -469,6 +469,15 @@ describe('reverseGeocode', () => {
 })
 
 describe('fetchJson', () => {
+  it('does not call fetch when the caller has already canceled the request', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const controller = new AbortController()
+    controller.abort()
+    await expect(fetchJson('https://example.test', { signal: controller.signal })).rejects.toBe(controller.signal.reason)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it('times out and clears completed requests when AbortSignal.timeout is unavailable', async () => {
     const native = Object.getOwnPropertyDescriptor(AbortSignal, 'timeout')!
     Object.defineProperty(AbortSignal, 'timeout', { value: undefined, configurable: true })

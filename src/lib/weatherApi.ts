@@ -52,6 +52,7 @@ export async function fetchJson(
   url: string,
   { signal, timeoutMs = REQUEST_TIMEOUT_MS }: FetchJsonOptions = {},
 ): Promise<unknown> {
+  if (signal?.aborted) throw signal.reason
   const fallback = typeof AbortSignal.timeout === 'function' ? null : new AbortController()
   const timeout = fallback?.signal ?? AbortSignal.timeout(timeoutMs)
   const timer = fallback === null ? undefined : setTimeout(() => fallback.abort(), timeoutMs)
