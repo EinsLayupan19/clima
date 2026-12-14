@@ -51,9 +51,18 @@ export async function fetchJson(
   url: string,
   { signal, timeoutMs = REQUEST_TIMEOUT_MS }: FetchJsonOptions = {},
 ): Promise<unknown> {
-  const timeout = AbortSignal.timeout(timeoutMs)
-  const combined = signal ? anySignal([signal, timeout]) : timeout
+  const fallback = typeof AbortSignal.timeout === 'function' ? null : new AbortController()
+  const timeout = fallback?.signal ?? AbortSignal.timeout(timeoutMs)
+  const timer = fallback === null ? undefined : setTimeout(() => fallback.abort(), timeoutMs)
+  try {
+    return await readJsonResponse(url, timeout, signal)
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
+async function readJsonResponse(url: string, timeout: AbortSignal, signal?: AbortSignal): Promise<unknown> {
+  const combined = signal ? anySignal([signal, timeout]) : timeout
   let response: Response
   try {
     response = await fetch(url, { signal: combined })

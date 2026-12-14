@@ -451,6 +451,20 @@ describe('reverseGeocode', () => {
 })
 
 describe('fetchJson', () => {
+  it('times out and clears completed requests when AbortSignal.timeout is unavailable', async () => {
+    const native = Object.getOwnPropertyDescriptor(AbortSignal, 'timeout')!
+    Object.defineProperty(AbortSignal, 'timeout', { value: undefined, configurable: true })
+    try {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ ok: true })))
+      await expect(fetchJson('https://example.test')).resolves.toEqual({ ok: true })
+      vi.stubGlobal('fetch', neverRespondingFetch())
+      await expect(fetchJson('https://example.test', { timeoutMs: 10 }))
+        .rejects.toMatchObject({ kind: 'timeout' })
+    } finally {
+      Object.defineProperty(AbortSignal, 'timeout', native)
+    }
+  })
+
   it('distinguishes a canceled or timed-out response body from invalid JSON', async () => {
     vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit) => Promise.resolve({
       ok: true,
