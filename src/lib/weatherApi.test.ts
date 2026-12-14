@@ -26,6 +26,11 @@ afterEach(() => {
 })
 
 describe('searchLocation', () => {
+  it('reports an error payload from the city service even when HTTP succeeds', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ error: true })))
+    await expect(searchLocation('Manila')).rejects.toMatchObject({ kind: 'server' })
+  })
+
   it.each([{ name: '   ' }, { latitude: 90.01 }, { longitude: -180.01 }])(
     'rejects an unusable geocoding result: %j',
     async (invalid) => {

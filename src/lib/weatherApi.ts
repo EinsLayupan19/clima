@@ -121,6 +121,7 @@ export async function searchLocation(
 
 function parseGeocodingResponse(data: unknown): Location | null {
   if (!isRecord(data)) throw invalidResponse()
+  if (data.error === true) throw new ApiError('server', 'The location service could not complete the search.')
 
   // Open-Meteo omits `results` entirely when nothing matches.
   if (data.results === undefined) return null
