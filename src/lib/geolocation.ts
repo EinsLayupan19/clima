@@ -33,14 +33,15 @@ const POSITION_OPTIONS: PositionOptions = {
  * precise position never leaves this function.
  */
 export function getCurrentCoordinates(): Promise<Coordinates> {
-  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+  const geolocation = typeof navigator === 'undefined' ? undefined : navigator.geolocation
+  if (typeof geolocation?.getCurrentPosition !== 'function') {
     return Promise.reject(
       new LocationError('location-unsupported', 'This browser does not support geolocation.'),
     )
   }
 
   return new Promise((resolve, reject) => {
-    navigator.geolocation.getCurrentPosition(
+    geolocation.getCurrentPosition(
       ({ coords: { latitude, longitude } }) => {
         if (!Number.isFinite(latitude) || !Number.isFinite(longitude)
             || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
