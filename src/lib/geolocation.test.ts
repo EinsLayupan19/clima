@@ -66,6 +66,16 @@ describe('getCurrentCoordinates', () => {
     await expect(getCurrentCoordinates()).rejects.toMatchObject({ kind: 'location-unsupported' })
   })
 
+
+  it('reports when browser policy blocks access to the geolocation object', async () => {
+    vi.stubGlobal('navigator', {
+      get geolocation() {
+        throw new DOMException('Location is not allowed here', 'SecurityError')
+      },
+    })
+    await expect(getCurrentCoordinates()).rejects.toMatchObject({ kind: 'location-unsupported' })
+  })
+
   it('reports when browser policy prevents the position request', async () => {
     stubGeolocation(() => {
       throw new DOMException('Location is not allowed here', 'SecurityError')
