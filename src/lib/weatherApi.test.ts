@@ -146,6 +146,22 @@ const manilaForecast = {
 }
 
 describe('getWeather: daily forecast', () => {
+  it('sorts valid dates and excludes extras beyond the seven-day outlook', async () => {
+    const dates = ['2028-03-01', '2028-03-04', '2028-03-03', '2028-03-05', '2028-03-02',
+      '2028-03-09', '2028-03-07', '2028-03-06', '2028-03-08']
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({
+      ...manilaForecast,
+      daily: {
+        time: dates,
+        weather_code: dates.map(() => 0),
+        temperature_2m_max: dates.map(() => 20),
+        temperature_2m_min: dates.map(() => 10),
+      },
+    })))
+    const { forecast } = await getWeather({ latitude: 14, longitude: 121 })
+    expect(forecast.map(day => day.date)).toEqual([...dates].sort().slice(0, 7))
+  })
+
   it('skips duplicate dates and days whose lows are higher than their highs', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({
       ...manilaForecast,

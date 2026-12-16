@@ -273,7 +273,7 @@ function parseDailyForecast(data: unknown): DailyForecast[] {
     }
   })
 
-  return forecast
+  return forecast.sort((first, second) => first.date.localeCompare(second.date)).slice(0, FORECAST_DAYS)
 }
 
 function isIsoDate(value: unknown): value is string {
