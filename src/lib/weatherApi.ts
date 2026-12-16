@@ -204,6 +204,7 @@ export async function getWeather(
     wind_speed_unit: 'kmh',
   })
   const data = await fetchJson(`${FORECAST_URL}?${params}`, { signal })
+  if (isRecord(data) && data.error === true) throw new ApiError('server', 'The weather service could not return a forecast.')
 
   return {
     current: parseCurrentWeather(data),

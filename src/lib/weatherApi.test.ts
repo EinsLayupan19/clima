@@ -283,6 +283,11 @@ describe('getWeather: daily forecast', () => {
 })
 
 describe('getWeather: current conditions', () => {
+  it('reports a provider failure even when the HTTP status is successful', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ error: true, reason: 'Service busy' })))
+    await expect(getWeather({ latitude: 14, longitude: 121 })).rejects.toMatchObject({ kind: 'server' })
+  })
+
   const manila = { latitude: 14.6042, longitude: 120.9822 }
 
   it('returns current conditions as app-friendly data', async () => {
