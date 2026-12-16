@@ -730,6 +730,21 @@ describe('Temperature unit', () => {
     expect(radio('Celsius').checked).toBe(true)
   })
 
+  it('retains the current unit if storage is blocked when a tab update arrives', () => {
+    localStorage.setItem('clima.temperatureUnit', 'fahrenheit')
+    render(<App />)
+    const storageEvent = new StorageEvent('storage', { key: null, storageArea: localStorage })
+    const getter = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('Storage is disabled', 'SecurityError')
+    })
+    try {
+      act(() => window.dispatchEvent(storageEvent))
+      expect(radio('Fahrenheit').checked).toBe(true)
+    } finally {
+      getter.mockRestore()
+    }
+  })
+
   it('starts in Celsius', () => {
     render(<App />)
 

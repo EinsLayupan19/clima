@@ -8,8 +8,11 @@ export function useTemperatureUnit() {
 
   useEffect(() => {
     const syncUnit = (event: StorageEvent) => {
-      if (event.storageArea === window.localStorage && (event.key === TEMPERATURE_UNIT_KEY || event.key === null)) {
-        setUnitState(loadTemperatureUnit())
+      if (!event.storageArea || (event.key !== TEMPERATURE_UNIT_KEY && event.key !== null)) return
+      try {
+        if (event.storageArea === window.localStorage) setUnitState(loadTemperatureUnit())
+      } catch {
+        // Keep the current session's unit when browser settings block storage.
       }
     }
     window.addEventListener('storage', syncUnit)
