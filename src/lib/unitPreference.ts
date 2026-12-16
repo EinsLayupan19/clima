@@ -15,10 +15,11 @@ export function loadTemperatureUnit(): TemperatureUnit {
 }
 
 /** Saves the unit. If storage is unavailable the choice just lasts for this visit. */
-export function saveTemperatureUnit(unit: TemperatureUnit): void {
+export function saveTemperatureUnit(unit: TemperatureUnit): boolean {
   try {
     localStorage.setItem(TEMPERATURE_UNIT_KEY, unit)
+    return true
   } catch {
-    // Nothing to do: the in-memory preference still works.
+    return false
   }
 }

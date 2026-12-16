@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { TEMPERATURE_UNIT_KEY, loadTemperatureUnit, saveTemperatureUnit } from '../lib/unitPreference.ts'
 import type { TemperatureUnit } from '../types/weather.ts'
 
 /** The user's temperature unit, remembered between visits. */
 export function useTemperatureUnit() {
   const [unit, setUnitState] = useState<TemperatureUnit>(loadTemperatureUnit)
+  const followsStoredUnit = useRef(true)
 
   useEffect(() => {
     const syncUnit = (event: StorageEvent) => {
-      if (!event.storageArea || (event.key !== TEMPERATURE_UNIT_KEY && event.key !== null)) return
+      if (!followsStoredUnit.current || !event.storageArea
+        || (event.key !== TEMPERATURE_UNIT_KEY && event.key !== null)) return
       try {
         if (event.storageArea === window.localStorage) setUnitState(loadTemperatureUnit())
       } catch {
@@ -21,7 +23,7 @@ export function useTemperatureUnit() {
 
   const setUnit = useCallback((nextUnit: TemperatureUnit) => {
     setUnitState(nextUnit)
-    saveTemperatureUnit(nextUnit)
+    followsStoredUnit.current = saveTemperatureUnit(nextUnit)
   }, [])
 
   return [unit, setUnit] as const

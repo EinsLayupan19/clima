@@ -37,7 +37,7 @@ describe('loadTemperatureUnit', () => {
 
 describe('saveTemperatureUnit', () => {
   it('stores the chosen unit', () => {
-    saveTemperatureUnit('fahrenheit')
+    expect(saveTemperatureUnit('fahrenheit')).toBe(true)
 
     expect(localStorage.getItem(KEY)).toBe('fahrenheit')
   })
@@ -47,6 +47,6 @@ describe('saveTemperatureUnit', () => {
       throw new Error('QuotaExceededError')
     })
 
-    expect(() => saveTemperatureUnit('fahrenheit')).not.toThrow()
+    expect(saveTemperatureUnit('fahrenheit')).toBe(false)
   })
 })

@@ -758,6 +758,34 @@ describe('Temperature unit', () => {
     }
   })
 
+
+  it('keeps a local unit that could not be saved and resumes syncing after a successful save', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const key = 'clima.temperatureUnit'
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Storage is full', 'QuotaExceededError')
+    })
+
+    try {
+      await user.click(radio('Fahrenheit'))
+    } finally {
+      setItem.mockRestore()
+    }
+    act(() => {
+      localStorage.setItem(key, 'celsius')
+      window.dispatchEvent(new StorageEvent('storage', { key, storageArea: localStorage }))
+    })
+    expect(radio('Fahrenheit').checked).toBe(true)
+
+    await user.click(radio('Celsius'))
+    act(() => {
+      localStorage.setItem(key, 'fahrenheit')
+      window.dispatchEvent(new StorageEvent('storage', { key, storageArea: localStorage }))
+    })
+    expect(radio('Fahrenheit').checked).toBe(true)
+  })
+
   it('starts in Celsius', () => {
     render(<App />)
 
