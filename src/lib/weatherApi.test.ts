@@ -490,6 +490,19 @@ describe('reverseGeocode', () => {
 })
 
 describe('fetchJson', () => {
+
+  it('lets cancellation take precedence over a late HTTP error', async () => {
+    const controller = new AbortController()
+    const reason = new DOMException('User canceled', 'AbortError')
+    const json = vi.fn()
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      controller.abort(reason)
+      return { ok: false, status: 429, json }
+    }))
+    await expect(fetchJson('https://example.test', { signal: controller.signal })).rejects.toBe(reason)
+    expect(json).not.toHaveBeenCalled()
+  })
+
   it('honors an abort even when the response body resolves successfully', async () => {
     const controller = new AbortController()
     const reason = new DOMException('User canceled', 'AbortError')

@@ -77,6 +77,9 @@ async function readJsonResponse(
     throw new ApiError('network', 'The request could not be sent.')
   }
 
+  if (signal?.aborted) throw signal.reason
+  if (timeout.aborted) throw new ApiError('timeout', 'The request timed out.')
+
   if (response.status === 429) {
     throw new ApiError('rate-limit', 'The weather provider is receiving too many requests.')
   }
