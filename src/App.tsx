@@ -40,6 +40,11 @@ const ERROR_COPY: Record<ApiErrorKind | LocationErrorKind, ErrorCopy> = {
     message: 'The weather service didn’t respond in time. Try again in a moment.',
     canRetry: true,
   },
+  'rate-limit': {
+    title: 'The weather service is busy',
+    message: 'Wait a moment, then try your search again.',
+    canRetry: true,
+  },
   server: {
     title: 'Something went wrong',
     message: 'The weather service isn’t responding right now. Try again in a moment.',

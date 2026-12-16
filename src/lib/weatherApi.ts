@@ -77,6 +77,9 @@ async function readJsonResponse(
     throw new ApiError('network', 'The request could not be sent.')
   }
 
+  if (response.status === 429) {
+    throw new ApiError('rate-limit', 'The weather provider is receiving too many requests.')
+  }
   if (!response.ok) {
     throw new ApiError('server', `The server responded with status ${response.status}.`)
   }

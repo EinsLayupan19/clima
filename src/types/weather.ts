@@ -63,7 +63,7 @@ export interface WeatherCondition {
   icon: WeatherIconName
 }
 
-export type ApiErrorKind = 'network' | 'timeout' | 'server' | 'invalid-response'
+export type ApiErrorKind = 'network' | 'timeout' | 'rate-limit' | 'server' | 'invalid-response'
 
 export type LocationErrorKind =
   | 'location-denied'

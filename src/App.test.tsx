@@ -125,6 +125,19 @@ describe('App layout', () => {
 })
 
 describe('City search', () => {
+  it('shows a retry message when the forecast provider rate limits requests', async () => {
+    stubOpenMeteo({
+      geocoding: async () => jsonResponse({ results: [geocodingResult('Manila', 'Metro Manila', 'Philippines')] }),
+      forecast: async () => jsonResponse({}, 429),
+    })
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByLabelText('City'), 'Manila{Enter}')
+    expect(await screen.findByRole('heading', { name: 'The weather service is busy' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy()
+  })
+
   it('searches when Enter is pressed and shows the location', async () => {
     stubOpenMeteo({
       geocoding: async () =>
