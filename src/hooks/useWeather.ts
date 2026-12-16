@@ -20,9 +20,10 @@ export function useWeather() {
     controllerRef.current = controller
     setState({ status: 'loading', request })
 
-    void loadWeather(request, controller.signal).then((nextState) => {
+    const show = (nextState: WeatherState) => {
       if (!controller.signal.aborted) setState(nextState)
-    })
+    }
+    void loadWeather(request, controller.signal, show).then(show)
   }, [])
 
   const search = useCallback((query: string) => load({ kind: 'search', query }), [load])
@@ -32,7 +33,9 @@ export function useWeather() {
 }
 
 /** Resolves a request to the next state. Never throws. */
-async function loadWeather(request: WeatherRequest, signal: AbortSignal): Promise<WeatherState> {
+async function loadWeather(
+  request: WeatherRequest, signal: AbortSignal, show: (state: WeatherState) => void,
+): Promise<WeatherState> {
   try {
     if (request.kind === 'search') {
       const location = await searchLocation(request.query, signal)
@@ -44,16 +47,16 @@ async function loadWeather(request: WeatherRequest, signal: AbortSignal): Promis
 
     const coordinates = await getCurrentCoordinates()
     if (signal.aborted) throw signal.reason
-    // The place name is a nice-to-have: if it fails, still show the weather.
-    const [place, weather] = await Promise.all([
-      reverseGeocode(coordinates, signal).catch(() => null),
-      getWeather(coordinates, signal),
-    ])
-    return {
-      status: 'success',
-      location: place ?? { name: 'Current location', ...coordinates },
-      weather,
-    }
+    let receivedPlace = false
+    const placeLookup = reverseGeocode(coordinates, signal).catch(() => null).then(place => {
+      receivedPlace = true
+      return place
+    })
+    const weather = await getWeather(coordinates, signal)
+    const fallback = { status: 'success' as const, location: { name: 'Current location', ...coordinates }, weather }
+    if (!receivedPlace) show(fallback)
+    const place = await placeLookup
+    return place ? { ...fallback, location: place } : fallback
   } catch (error) {
     const kind =
       error instanceof ApiError || error instanceof LocationError ? error.kind : 'invalid-response'

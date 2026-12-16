@@ -493,6 +493,24 @@ function detailValue(label: string): string | null | undefined {
 }
 
 describe('Use my location', () => {
+  it('shows weather while an optional place name is still loading', async () => {
+    stubGeolocation(success => success({ coords: { latitude: 14.55, longitude: 121.02 } }))
+    let resolvePlace: ((response: Response) => void) | undefined
+    stubOpenMeteo({
+      reverseGeocoding: () => new Promise<Response>(resolve => { resolvePlace = resolve }),
+      forecast: async () => jsonResponse(forecastResult()),
+    })
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'Use my location' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Current location' })).toBeTruthy()
+    expect(screen.getByTestId('current-temperature').textContent).toBe('34°C')
+
+    await act(async () => resolvePlace?.(jsonResponse({ city: 'Manila' })))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Manila' })).toBeTruthy()
+  })
+
   it('does not send location coordinates after a newer city search supersedes the request', async () => {
     const getCurrentPosition = stubGeolocation(() => {})
     const fetchMock = stubOpenMeteo({
