@@ -82,7 +82,10 @@ async function readJsonResponse(
   }
 
   try {
-    return await response.json()
+    const data = await response.json()
+    if (signal?.aborted) throw signal.reason
+    if (timeout.aborted) throw timeout.reason
+    return data
   } catch (error) {
     if (signal?.aborted) throw error
     if (timeout.aborted) throw new ApiError('timeout', 'The request timed out.')

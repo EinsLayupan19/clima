@@ -469,6 +469,20 @@ describe('reverseGeocode', () => {
 })
 
 describe('fetchJson', () => {
+  it('honors an abort even when the response body resolves successfully', async () => {
+    const controller = new AbortController()
+    const reason = new DOMException('User canceled', 'AbortError')
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => {
+        controller.abort(reason)
+        return { current: true }
+      },
+    }))
+    await expect(fetchJson('https://example.test', { signal: controller.signal }))
+      .rejects.toBe(reason)
+  })
+
   it('removes fallback abort listeners after a completed request', async () => {
     const native = Object.getOwnPropertyDescriptor(AbortSignal, 'any')!
     Object.defineProperty(AbortSignal, 'any', { value: undefined, configurable: true })
