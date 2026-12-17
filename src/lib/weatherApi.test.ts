@@ -491,6 +491,18 @@ describe('reverseGeocode', () => {
 
 describe('fetchJson', () => {
 
+  it.each(['fetch', 'body'])('keeps the caller abort reason after a late %s rejection', async (stage) => {
+    const controller = new AbortController()
+    const reason = new DOMException('User canceled', 'AbortError')
+    const fail = async () => {
+      controller.abort(reason)
+      throw new Error('Transport stopped')
+    }
+    const fetch = stage === 'fetch' ? fail : async () => ({ ok: true, json: fail })
+    vi.stubGlobal('fetch', vi.fn(fetch))
+    await expect(fetchJson('https://example.test', { signal: controller.signal })).rejects.toBe(reason)
+  })
+
   it('lets cancellation take precedence over a late HTTP error', async () => {
     const controller = new AbortController()
     const reason = new DOMException('User canceled', 'AbortError')

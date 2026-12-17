@@ -71,8 +71,8 @@ async function readJsonResponse(
   let response: Response
   try {
     response = await fetch(url, { signal: combined })
-  } catch (error) {
-    if (signal?.aborted) throw error
+  } catch {
+    if (signal?.aborted) throw signal.reason
     if (timeout.aborted) throw new ApiError('timeout', 'The request timed out.')
     throw new ApiError('network', 'The request could not be sent.')
   }
@@ -92,8 +92,8 @@ async function readJsonResponse(
     if (signal?.aborted) throw signal.reason
     if (timeout.aborted) throw timeout.reason
     return data
-  } catch (error) {
-    if (signal?.aborted) throw error
+  } catch {
+    if (signal?.aborted) throw signal.reason
     if (timeout.aborted) throw new ApiError('timeout', 'The request timed out.')
     throw new ApiError('invalid-response', 'The response was not valid JSON.')
   }
