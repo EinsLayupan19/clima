@@ -10,7 +10,10 @@ interface SearchBarProps {
 }
 
 function SearchBar({ value, onChange, onSearch, inputRef }: SearchBarProps) {
-  const [isBlank, setIsBlank] = useState(false)
+  const [blankSubmission, setBlankSubmission] = useState<string | null>(null)
+  const isBlank = blankSubmission !== null && blankSubmission === value
+  if (blankSubmission !== null && !isBlank) setBlankSubmission(null)
+
   const inputId = useId()
   const errorId = useId()
 
@@ -19,18 +22,12 @@ function SearchBar({ value, onChange, onSearch, inputRef }: SearchBarProps) {
     const query = normalizeQuery(value)
 
     if (!query) {
-      setIsBlank(true)
+      setBlankSubmission(value)
       inputRef.current?.focus()
       return
     }
 
-    setIsBlank(false)
     onSearch(query)
-  }
-
-  function handleChange(nextValue: string) {
-    if (isBlank) setIsBlank(false)
-    onChange(nextValue)
   }
 
   return (
@@ -56,7 +53,7 @@ function SearchBar({ value, onChange, onSearch, inputRef }: SearchBarProps) {
             maxLength={100}
             placeholder="e.g. Paris, Texas"
             value={value}
-            onChange={(event) => handleChange(event.target.value)}
+            onChange={(event) => onChange(event.target.value)}
             aria-invalid={isBlank}
             aria-describedby={isBlank ? errorId : undefined}
             className="h-12 w-full rounded-xl border border-line-strong bg-surface pr-4 pl-11 text-base text-ink transition-colors placeholder:text-ink-muted hover:border-ink-muted aria-invalid:border-danger"

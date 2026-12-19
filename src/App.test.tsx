@@ -261,6 +261,23 @@ describe('City search', () => {
     expect(screen.queryByRole('heading', { level: 1, name: 'Paris' })).toBeNull()
   })
 
+  it('clears a blank-input error when an example city fills the search box', async () => {
+    stubOpenMeteo({
+      geocoding: async () => jsonResponse({ results: [geocodingResult('Tokyo', 'Tokyo', 'Japan')] }),
+      forecast: async () => jsonResponse(forecastResult()),
+    })
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+    expect(screen.getByText('Enter a city name to search.')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Tokyo' }))
+
+    await screen.findByRole('heading', { level: 1, name: 'Tokyo' })
+    expect(screen.getByLabelText('City').getAttribute('aria-invalid')).toBe('false')
+    expect(screen.queryByText('Enter a city name to search.')).toBeNull()
+  })
+
   it('searches an example city from the empty state', async () => {
     stubOpenMeteo({
       geocoding: async () =>
