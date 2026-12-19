@@ -715,6 +715,27 @@ describe('Use my location', () => {
     expect(screen.getByTestId('current-temperature').textContent).toBe('34°C')
   })
 
+  it('cancels an outstanding place-name request when the forecast fails', async () => {
+    stubGeolocation((success) => success({ coords: { latitude: 14.55, longitude: 121.02 } }))
+    const canceled = vi.fn()
+    vi.stubGlobal('fetch', vi.fn((input: string, options: RequestInit) => {
+      if (!input.includes('bigdatacloud.net')) return Promise.reject(new TypeError('Failed to fetch'))
+      const signal = options.signal!
+      return new Promise<Response>((_resolve, reject) => {
+        signal.addEventListener('abort', () => {
+          canceled()
+          reject(signal.reason)
+        }, { once: true })
+      })
+    }))
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'Use my location' }))
+    await screen.findByRole('heading', { level: 1, name: 'Couldn’t connect' })
+    expect(canceled).toHaveBeenCalledOnce()
+  })
+
   it('shows a connection error when the weather request fails, and Try again recovers', async () => {
     stubGeolocation((success) => success({ coords: { latitude: 14.55, longitude: 121.02 } }))
     const forecast = vi

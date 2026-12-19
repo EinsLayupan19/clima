@@ -47,16 +47,25 @@ async function loadWeather(
 
     const coordinates = await getCurrentCoordinates()
     if (signal.aborted) throw signal.reason
+    const placeController = new AbortController()
+    const abortPlace = () => placeController.abort(signal.reason)
+    signal.addEventListener('abort', abortPlace, { once: true })
     let receivedPlace = false
-    const placeLookup = reverseGeocode(coordinates, signal).catch(() => null).then(place => {
-      receivedPlace = true
-      return place
-    })
-    const weather = await getWeather(coordinates, signal)
-    const fallback = { status: 'success' as const, location: { name: 'Current location', ...coordinates }, weather }
-    if (!receivedPlace) show(fallback)
-    const place = await placeLookup
-    return place ? { ...fallback, location: place } : fallback
+
+    try {
+      const placeLookup = reverseGeocode(coordinates, placeController.signal).catch(() => null).then(place => {
+        receivedPlace = true
+        return place
+      })
+      const weather = await getWeather(coordinates, signal)
+      const fallback = { status: 'success' as const, location: { name: 'Current location', ...coordinates }, weather }
+      if (!receivedPlace) show(fallback)
+      const place = await placeLookup
+      return place ? { ...fallback, location: place } : fallback
+    } finally {
+      signal.removeEventListener('abort', abortPlace)
+      if (!receivedPlace) placeController.abort()
+    }
   } catch (error) {
     const kind =
       error instanceof ApiError || error instanceof LocationError ? error.kind : 'invalid-response'
