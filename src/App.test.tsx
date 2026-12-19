@@ -642,7 +642,7 @@ describe('Use my location', () => {
     ).toBeTruthy()
   })
 
-  it('explains a timeout and recovers when Try again is pressed', async () => {
+  it('reuses the location flow when retrying after a timeout', async () => {
     let attempts = 0
     stubGeolocation((success, failure) => {
       attempts += 1
@@ -661,9 +661,13 @@ describe('Use my location', () => {
       await screen.findByRole('heading', { level: 1, name: 'Finding your location took too long' }),
     ).toBeTruthy()
 
+    const input = screen.getByLabelText('City') as HTMLInputElement
+    await user.type(input, 'Tokyo')
     await user.click(screen.getByRole('button', { name: 'Try again' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Manila' })).toBeTruthy()
+    expect(input.value).toBe('')
+    expect(document.activeElement).toBe(input)
   })
 
   it('explains when the browser cannot share a location at all', async () => {

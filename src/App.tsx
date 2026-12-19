@@ -149,7 +149,7 @@ function App() {
         const retry = () => {
           if (request.kind === 'search') searchFor(request.query)
           else {
-            searchMyLocation()
+            handleUseMyLocation()
             inputRef.current?.focus()
           }
         }
