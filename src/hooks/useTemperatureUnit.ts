@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { TEMPERATURE_UNIT_KEY, loadTemperatureUnit, saveTemperatureUnit } from '../lib/unitPreference.ts'
+import { TEMPERATURE_UNIT_KEY, loadTemperatureUnit, readTemperatureUnit, saveTemperatureUnit } from '../lib/unitPreference.ts'
 import type { TemperatureUnit } from '../types/weather.ts'
 
 /** The user's temperature unit, remembered between visits. */
@@ -12,7 +12,8 @@ export function useTemperatureUnit() {
       if (!followsStoredUnit.current || !event.storageArea
         || (event.key !== TEMPERATURE_UNIT_KEY && event.key !== null)) return
       try {
-        if (event.storageArea === window.localStorage) setUnitState(loadTemperatureUnit())
+        const storage = window.localStorage
+        if (event.storageArea === storage) setUnitState(readTemperatureUnit(storage))
       } catch {
         // Keep the current session's unit when browser settings block storage.
       }

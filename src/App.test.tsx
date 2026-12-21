@@ -801,6 +801,25 @@ describe('Temperature unit', () => {
   })
 
 
+  it('keeps the temperature unit when storage exists but reading it throws', () => {
+    const key = 'clima.temperatureUnit'
+    localStorage.setItem(key, 'fahrenheit')
+    render(<App />)
+    const event = new StorageEvent('storage', { key, storageArea: localStorage })
+    const getItem = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Storage read blocked', 'SecurityError')
+    })
+    try {
+      act(() => window.dispatchEvent(event))
+      expect(radio('Fahrenheit').checked).toBe(true)
+    } finally {
+      getItem.mockRestore()
+    }
+    localStorage.setItem(key, 'celsius')
+    act(() => window.dispatchEvent(new StorageEvent('storage', { key, storageArea: localStorage })))
+    expect(radio('Celsius').checked).toBe(true)
+  })
+
   it('keeps a local unit that could not be saved and resumes syncing after a successful save', async () => {
     const user = userEvent.setup()
     render(<App />)
